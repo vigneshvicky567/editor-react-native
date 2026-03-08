@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions, LayoutAnimation, Platform, UIManager } from 'react-native';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -40,6 +40,33 @@ export const CodeEditorScreen = () => {
     const [submissionResult, setSubmissionResult] = useState(null);
     const [history, setHistory] = useState([]);
     const [activeTab, setActiveTab] = useState('Testcases');
+    const [loading, setLoading] = useState(true);
+    const [question, setQuestion] = useState(null);
+
+    useEffect(() => {
+        // Simulate fetching question data
+        setTimeout(() => {
+            setQuestion({
+                id: 1,
+                title: 'Two Sum',
+                difficulty: 'Easy',
+                description: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.',
+                examples: [
+                    {
+                        input: 'nums = [2,7,11,15], target = 9',
+                        output: '[0,1]',
+                        explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].'
+                    }
+                ],
+                constraints: [
+                    '2 <= nums.length <= 10^4',
+                    '-10^9 <= nums[i] <= 10^9',
+                    '-10^9 <= target <= 10^9'
+                ]
+            });
+            setLoading(false);
+        }, 2000);
+    }, []);
 
     const handleLanguageChange = (selectedLang) => {
         const fullLang = LANGUAGES.find(l => l.id === selectedLang.id);
@@ -158,7 +185,7 @@ export const CodeEditorScreen = () => {
                         isVerticalLayout && mobileQuestionHeight,
                         isVerticalLayout && !isMobile && { flex: 0.8 },
                     ]}>
-                        <QuestionPanel />
+                        <QuestionPanel question={question} loading={loading} />
                     </View>
                 )}
 

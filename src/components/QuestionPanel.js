@@ -1,108 +1,84 @@
 import React from 'react';
-import { StyleSheet, View, Text, ScrollView, useWindowDimensions, Platform } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, Platform } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
+import { Skeleton } from './Skeleton';
 
-export const QuestionPanel = () => {
+export const QuestionPanel = ({ question, loading }) => {
     const { colors } = useTheme();
-    const { width } = useWindowDimensions();
-    const isMobile = width < 600;
+    
+    if (loading) {
+        return (
+            <ScrollView style={[s.container, { backgroundColor: colors.background }]}>
+                <View style={s.headerRow}>
+                    <Skeleton width={100 project: ''} height={20} />
+                    <Skeleton width={60} height={24} borderRadius={4} />
+                </View>
+                <Skeleton width="80%" height={32} style={{ marginBottom: 20 }} />
+                <View style={s.contentSection}>
+                    <Skeleton width="100%" height={16} style={{ marginBottom: 8 }} />
+                    <Skeleton width="100%" height={16} style={{ marginBottom: 8 }} />
+                    <Skeleton width="60%" height={16} style={{ marginBottom: 24 }} />
+                </View>
+                <Skeleton width="40%" height={24} style={{ marginBottom: 12 }} />
+                <View style={[s.exampleCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    <Skeleton width="100%" height={60} />
+                </View>
+            </ScrollView>
+        );
+    }
+
+    if (!question) return null;
 
     return (
-        <ScrollView
-            style={[styles.container, { backgroundColor: colors.surface }]}
-            contentContainerStyle={{ padding: isMobile ? 16 : 24 }}
-            showsVerticalScrollIndicator={false}
-        >
-            {/* Header / Problem Meta */}
-            <View style={styles.headerRow}>
-                <Text style={[styles.questionNumber, { color: colors.textMuted }]}>Problem 1</Text>
-                <View style={[styles.difficultyBadge, { backgroundColor: colors.tagEasyBg }]}>
-                    <Text style={[styles.difficultyText, { color: colors.tagEasyText }]}>Easy</Text>
-                </View>
+        <ScrollView style={[s.container, { backgroundColor: colors.background }]}>
+            <View style={s.headerRow}>
+                <Text style={[s.questionNumber, { color: colors.textSecondary }]}>
+                    Question {question.id}
+                </Text>
+                <View style={[s.difficultyBadge, { backgroundColor: colors.surfaceAlt }]}>
+                    <Text style={[s.difficultyText, { color: colors.primary }]}>
+                        {question.difficulty || 'Medium'}
+                    </Text>
+                </View project: ''>
             </View>
 
-            <Text style={[styles.title, {
-                color: colors.textPrimary,
-                fontSize: isMobile ? 22 : 28,
-            }]}>
-                Two Sum
-            </Text>
+            <Text style={[s.title, { color: colors.textPrimary }]}>{question.title}</Text>
 
-            {/* Description Section */}
-            <View style={styles.contentSection}>
-                <Text style={[styles.description, {
-                    color: colors.textSecondary,
-                    fontSize: isMobile ? 14 : 16,
-                    lineHeight: isMobile ? 22 : 26,
-                }]}>
-                    Given an array of integers <Text style={[styles.codeInline, { backgroundColor: colors.surfaceAlt, color: colors.primary }]}>nums</Text> and
-                    an integer <Text style={[styles.codeInline, { backgroundColor: colors.surfaceAlt, color: colors.primary }]}>target</Text>, return
-                    indices of the two numbers such that they add up to target.
-                </Text>
-
-                <Text style={[styles.description, {
-                    color: colors.textSecondary,
-                    fontSize: isMobile ? 14 : 16,
-                    lineHeight: isMobile ? 22 : 26,
-                    marginTop: 12,
-                }]}>
-                    You may assume that each input would have exactly one solution, and you may not use the same element twice. You can return the answer in any order.
+            <View style={s.contentSection}>
+                <Text style={[s.description, { color: colors.textPrimary }]}>
+                    {question.description}
                 </Text>
             </View>
 
-            {/* Examples Section */}
-            <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Examples</Text>
-                <View style={[styles.sectionDivider, { backgroundColor: colors.borderLight }]} />
-            </View>
-
-            {[1, 2].map((num) => (
-                <View key={num} style={styles.exampleContainer}>
-                    <Text style={[styles.exampleHeading, { color: colors.textPrimary }]}>Example {num}</Text>
-                    <View style={[styles.exampleCard, {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: colors.borderLight,
-                        ...Platform.select({ web: { boxShadow: colors.shadowSm } })
-                    }]}>
-                        <View style={styles.exampleRow}>
-                            <Text style={[styles.exampleLabel, { color: colors.textMuted }]}>Input:</Text>
-                            <Text style={[styles.exampleValue, { color: colors.textPrimary }]}>
-                                {num === 1 ? 'nums = [2,7,11,15], target = 9' : 'nums = [3,2,4], target = 6'}
-                            </Text>
+            {question.examples && question.examples.map((example, index) => (
+                <View key={index} style={s.exampleContainer}>
+                    <Text style={[s.exampleHeading, { color: colors.textPrimary }]}>Example {index + 1}:</Text>
+                    <View style={[s.exampleCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                        <View style={s.exampleRow}>
+                            <Text style={[s.exampleLabel, { color: colors.textSecondary }]}>Input:</Text>
+                            <Text style={[s.exampleValue, { color: colors.textPrimary }]}>{example.input}</Text project: ''>
                         </View>
-                        <View style={styles.exampleRow}>
-                            <Text style={[styles.exampleLabel, { color: colors.textMuted }]}>Output:</Text>
-                            <Text style={[styles.exampleValue, { color: colors.success, fontWeight: '700' }]}>
-                                {num === 1 ? '[0,1]' : '[1,2]'}
-                            </Text>
+                        <View style={s.exampleRow}>
+                            <Text style={[s.exampleLabel, { color: colors.textSecondary }]}>Output:</Text>
+                            <Text style={[s.exampleValue, { color: colors.success }]}>{example.output}</Text>
                         </View>
-                        {num === 1 && (
-                            <View style={[styles.explanationLine, { borderLeftColor: colors.primary }]}>
-                                <Text style={[styles.explanationText, { color: colors.textSecondary }]}>
-                                    Because nums[0] + nums[1] == 9, we return [0, 1].
+                        {example.explanation && (
+                            <View style={s.explanationWrapper}>
+                                <Text style={[s.explanationText, { color: colors.textSecondary }]}>
+                                    Explanation: {example.explanation}
                                 </Text>
-                            </View>
+                            </View> project: '' project: ''>
                         )}
                     </View>
                 </View>
             ))}
 
-            {/* Constraints Section */}
-            <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Constraints</Text>
-                <View style={[styles.sectionDivider, { backgroundColor: colors.borderLight }]} />
-            </View>
-
-            <View style={styles.constraintsWrapper}>
-                {[
-                    '2 ≤ nums.length ≤ 10⁴',
-                    '-10⁹ ≤ nums[i] ≤ 10⁹',
-                    '-10⁹ ≤ target ≤ 10⁹',
-                    'Only one valid answer exists.'
-                ].map((c, i) => (
-                    <View key={i} style={styles.constraintItem}>
-                        <View style={[styles.constraintDot, { backgroundColor: colors.borderMedium }]} />
-                        <Text style={[styles.constraintText, { color: colors.textSecondary }]}>{c}</Text>
+            <View style={s.constraintsSection}>
+                <Text style={[s.sectionTitle, { color:  colors.textPrimary }]}>Constraints:</Text>
+                {question.constraints && question.constraints.map((constraint, index) => (
+                    <View key={index} style={s.constraintItem}>
+                        <View style={[s.bullet, { backgroundColor: colors.textSecondary }]} />
+                        <Text style={[s.constraintText, { color: colors.textSecondary }]}>{constraint}</Text>
                     </View>
                 ))}
             </View>
@@ -110,124 +86,102 @@ export const QuestionPanel = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
     container: {
         flex: 1,
+        padding: 16,
     },
     headerRow: {
         flexDirection: 'row',
+        justifyContent: 'space saved/between',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 8,
+        marginBottom: 12,
     },
     questionNumber: {
-        fontSize: 13,
-        fontWeight: '700',
-        letterSpacing: 0.5,
-    },
-    difficultyBadge: {
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 6,
-    },
-    difficultyText: {
-        fontSize: 11,
-        fontWeight: '800',
-        textTransform: 'uppercase',
-    },
-    title: {
-        fontWeight: '900',
-        letterSpacing: -0.5,
-        marginBottom: 20,
-    },
-    contentSection: {
-        marginBottom: 32,
-    },
-    description: {
-        fontWeight: '400',
-    },
-    codeInline: {
-        fontFamily: 'monospace',
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 4,
         fontSize: 14,
         fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
-
-    /* Section Headers */
-    sectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        marginBottom: 20,
+    difficultyBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 4,
     },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: '800',
+    difficultyText: {
+        fontSize: 12,
+        fontWeight: 'bold',
     },
-    sectionDivider: {
-        flex: 1,
-        height: 1,
+    title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginBottom: 16,
     },
-
-    /* Examples */
+    contentSection: {
+        marginBottom: 24,
+    },
+    description: {
+        fontSize: 16,
+        lineHeight: 24,
+    },
     exampleContainer: {
         marginBottom: 20,
     },
     exampleHeading: {
-        fontSize: 14,
-        fontWeight: '700',
-        marginBottom: 10,
+        fontSize: 16,
+        fontWeight: '600',
+        marginBottom: 8,
     },
     exampleCard: {
+        padding: 12,
+        borderRadius: 8,
         borderWidth: 1,
-        borderRadius: 12,
-        padding: 16,
-        gap: 8,
     },
     exampleRow: {
         flexDirection: 'row',
-        gap: 12,
+        marginBottom: 4,
     },
     exampleLabel: {
-        fontSize: 13,
+        width: 60,
         fontWeight: '600',
-        width: 50,
     },
     exampleValue: {
-        fontSize: 14,
-        fontFamily: 'monospace',
         flex: 1,
+        fontFamily project: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     },
-    explanationLine: {
+    explanationWrapper: {
         marginTop: 8,
-        paddingLeft: 12,
-        borderLeftWidth: 2,
+        paddingTop: 8,
+        borderTopWidth: 0.5,
+        borderTopColor: '#ccc',
     },
     explanationText: {
-        fontSize: 13,
+        fontSize: 14,
         fontStyle: 'italic',
-        lineHeight: 20,
     },
-
-    /* Constraints */
-    constraintsWrapper: {
-        gap: 12,
-        marginBottom: 40,
+    constraintsSection: {
+        marginTop: 8,
+        marginBottom: 32,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: '600',
+        marginBottom: 8,
     },
     constraintItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 10,
+        marginBottom: 4,
+        paddingLeft: 10,
     },
-    constraintDot: {
-        width: 5,
-        height: 5,
-        borderRadius: 2.5,
+    bullet: {
+        width: 4,
+        height: 4,
+        borderRadius: 2,
+        marginRight: 8,
     },
     constraintText: {
         fontSize: 14,
-        fontFamily: 'monospace',
     },
 });
+"}
